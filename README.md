@@ -75,3 +75,22 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 气象报表与火险复评
+
+独立于通用台账的一条领域链路，入口在前端「火险复评工作台」（`/weather-review`），
+后端服务为 `app/services/weather_report.py` 与 `app/services/fire_risk_review.py`，
+数据落在 `app/journal_store.py` 的四张留痕表（报表、观测、更正、复评），不改动气象台账原页。
+
+- **站点条件唯一口径**：`app/services/station_condition.py` 收拢气象站列表检索与出表（CSV 导出）
+  的站点条件解释——去前后空格、在「监测站点」上做大小写不敏感包含匹配；列表字段和 CSV 列顺序保持不变。
+- **报表下载可挂起回接**：`POST /api/weather/reports` 发起下载即挂起（`suspended`），
+  `POST /api/weather/reports/resume` 按报表编号回接；候选观测在首次下载时固定（`snapshot_obs_nos`），
+  中断后再次取得的仍是同一份候选观测，并按站点隔离不混入别站。火险复评与出表可引用同一份报表。
+- **复评按观测编号选证据**：`POST /api/weather/fire-risk-reviews` 受理报表后，
+  `POST .../{review_no}/evidence` 只能选该报表固定清单内、同站点的观测编号；
+  `.../confirm` 确认所用测报。`GET .../{review_no}` 按复评编号取回采用读数与观测时间，
+  `GET .../by-report/{report_no}` 按原报表编号找回已受理复评。
+- **读数更正可追溯**：`POST /api/weather/observations/corrections` 更新当前读数，
+  原值保存在观测的 `baseline_readings` 与更正台账中；观测编号不变，
+  `GET /api/weather/observations/{obs_no}/trace` 可按原编号取回当前/原始读数、重测更正、原用途和关联复评。

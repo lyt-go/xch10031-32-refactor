@@ -706,3 +706,150 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
   '备注说明': '对应FR-002过火区域恢复',
   '_cross_refs': {'rehab_plan': [3], 'burn_area': [3]}}]
 }
+# ---------------------------------------------------------------------------
+# 气象报表 / 火险复评独立台账种子数据
+#
+# 观测编号（obs_no）是火险复评选证据的稳定凭据：读数被更正后编号不变，
+# 已受理的复评仍可按原编号找到重测更正记录和原始用途。
+# ---------------------------------------------------------------------------
+JOURNAL_SEED: dict[str, list[dict[str, Any]]] = {
+    "weather_observations": [
+        {
+            "obs_no": "OBS-BS-20260902-0900",
+            "station": "北山自动站",
+            "observed_at": "2026-09-02 09:00",
+            "readings": {
+                "气温": "28.6°C",
+                "风速": "3.4m/s（2级风）",
+                "风向": "东南风",
+                "相对湿度": "42%",
+                "降水量": "2mm",
+            },
+            "baseline_readings": {
+                "气温": "28.6°C",
+                "风速": "3.4m/s（2级风）",
+                "风向": "东南风",
+                "相对湿度": "42%",
+                "降水量": "2mm",
+            },
+            "corrected_fields": [],
+            "last_corrected_at": None,
+            "purposes": ["fire_risk_review", "report_export"],
+            "source_report_no": "RPT-20260902-BS-01",
+        },
+        {
+            "obs_no": "OBS-BS-20260902-0800",
+            "station": "北山自动站",
+            "observed_at": "2026-09-02 08:00",
+            "readings": {
+                "气温": "28.3°C",
+                "风速": "3.2m/s（2级风）",
+                "风向": "东南风",
+                "相对湿度": "55%",
+                "降水量": "2mm",
+            },
+            "baseline_readings": {
+                "气温": "28.3°C",
+                "风速": "3.2m/s（2级风）",
+                "风向": "东南风",
+                "相对湿度": "55%",
+                "降水量": "2mm",
+            },
+            "corrected_fields": [],
+            "last_corrected_at": None,
+            "purposes": ["report_export"],
+            "source_report_no": "RPT-20260902-BS-01",
+        },
+        {
+            "obs_no": "OBS-SL-20260901-0900",
+            "station": "松岭自动站",
+            "observed_at": "2026-09-01 09:00",
+            "readings": {
+                "气温": "37.1°C",
+                "风速": "7.0m/s（4级风）",
+                "风向": "西北风",
+                "相对湿度": "16%",
+                "降水量": "0mm（连续7日无降水）",
+            },
+            "baseline_readings": {
+                "气温": "37.1°C",
+                "风速": "7.0m/s（4级风）",
+                "风向": "西北风",
+                "相对湿度": "18%",
+                "降水量": "0mm（连续7日无降水）",
+            },
+            "corrected_fields": ["相对湿度"],
+            "last_corrected_at": "2026-09-01 11:20",
+            "purposes": ["fire_risk_review"],
+            "source_report_no": "RPT-20260901-SL-01",
+        },
+    ],
+    "observation_corrections": [
+        {
+            "id": 1,
+            "obs_no": "OBS-SL-20260901-0900",
+            "field": "相对湿度",
+            "old_value": "18%",
+            "new_value": "16%",
+            "reason": "湿度传感器复标，复测后更正",
+            "corrected_by": "维护员",
+            "corrected_at": "2026-09-01 11:20",
+        },
+    ],
+    "report_sessions": [
+        {
+            "report_no": "RPT-20260902-BS-01",
+            "station": "北山自动站",
+            "purpose": "fire_risk_review",
+            "status": "completed",
+            "obs_nos": ["OBS-BS-20260902-0800", "OBS-BS-20260902-0900"],
+            "snapshot_obs_nos": ["OBS-BS-20260902-0800", "OBS-BS-20260902-0900"],
+            "created_at": "2026-09-02 09:05",
+            "completed_at": "2026-09-02 09:06",
+            "last_resumed_at": None,
+            "resume_count": 0,
+        },
+        {
+            "report_no": "RPT-20260901-SL-01",
+            "station": "松岭自动站",
+            "purpose": "fire_risk_review",
+            "status": "completed",
+            "obs_nos": ["OBS-SL-20260901-0900"],
+            "snapshot_obs_nos": ["OBS-SL-20260901-0900"],
+            "created_at": "2026-09-01 09:10",
+            "completed_at": "2026-09-01 09:12",
+            "last_resumed_at": None,
+            "resume_count": 0,
+        },
+    ],
+    "fire_risk_reviews": [
+        {
+            "review_no": "FRV-20260901-SL-01",
+            "fire_risk_id": 1,
+            "report_no": "RPT-20260901-SL-01",
+            "station": "松岭自动站",
+            "status": "confirmed",
+            "selected_obs_no": "OBS-SL-20260901-0900",
+            "evidence_readings": {
+                "气温": "37.1°C",
+                "风速": "7.0m/s（4级风）",
+                "风向": "西北风",
+                "相对湿度": "16%",
+                "降水量": "0mm（连续7日无降水）",
+            },
+            "baseline_readings": {
+                "气温": "37.1°C",
+                "风速": "7.0m/s（4级风）",
+                "风向": "西北风",
+                "相对湿度": "18%",
+                "降水量": "0mm（连续7日无降水）",
+            },
+            "observed_at": "2026-09-01 09:00",
+            "submitted_at": "2026-09-01 09:30",
+            "confirmed_at": "2026-09-01 15:00",
+            "created_at": "2026-09-01 09:20",
+            "updated_at": "2026-09-01 15:00",
+            "remark": "高火险复评，湿度读数经重测更正后确认",
+        },
+    ],
+}
